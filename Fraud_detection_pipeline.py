@@ -1,4 +1,4 @@
-# import libraries
+#1. import libraries
 import time
 import pandas as pd
 import numpy as np
@@ -21,7 +21,7 @@ from imblearn.pipeline import Pipeline
 from imblearn.over_sampling import SMOTE
 
 
-#1 Load the dataset
+#2. Load the dataset
 df = pd.read_csv("creditcard.csv")
 
 print(df.shape)
@@ -38,7 +38,7 @@ X = df.drop(["Class"], axis = 1)
 y = df["Class"]
 
 
-# 2. Train test split(Prevent data leakage)
+# 3. Train test split(Prevent data leakage)
 # stratify=y keeps the same tiny fraud % in both train and test sets.
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state = 42, stratify=y
@@ -51,7 +51,7 @@ print(f"Test : {X_test.shape}, frauds = {y_test.sum()}")
 
 
 
-# 3: BUILD THE PIPELINES
+# 4: BUILD THE PIPELINES
 # A pipeline = a conveyor belt. Data goes through each step in order.
 # During training: scaler learns -> SMOTE creates fake frauds -> model learns.
 # During prediction: only scaler + model run (SMOTE is skipped automatically).
@@ -72,22 +72,22 @@ rf_Pipeline = Pipeline(steps=[
 
 
 
-# 4. CROSS-VALIDATION STRATEGY
+# 5. CROSS-VALIDATION STRATEGY
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
-# 5. HYPERPARAMETER TUNING
+# 6. HYPERPARAMETER TUNING
 param_grid_lr = {
     "smote__k_neighbors": [3, 5, 7],
     "classifier__C": [0.01, 0.1, 1.0]
 }
 
-# 6. Random Forest parameters
+# 7. Random Forest parameters
 param_grid_rf = {
     "smote__k_neighbors": [3, 5, 7],
     "classifier__max_depth": [ 10, 20, None], 
 }
 
-# 7. GRID SEARCH FOR LOGISTIC REGRESSION
+# 8. GRID SEARCH FOR LOGISTIC REGRESSION
 start_time = time.time()
 
 grid_lr = GridSearchCV(
@@ -100,7 +100,7 @@ grid_lr = GridSearchCV(
 )
 
 
-# 8. TRAIN LOGISTIC REGRESSION MODEL
+# 9. TRAIN LOGISTIC REGRESSION MODEL
 
 grid_lr.fit(X_train, y_train)
 
@@ -120,7 +120,7 @@ print(f"\nTraining Time: {lr_time:.2f} seconds")
 
 
 
-# 9. PREDICTIONS USING LOGISTIC REGRESSION
+# 10. PREDICTIONS USING LOGISTIC REGRESSION
 
 best_lr_model = grid_lr.best_estimator_
 
@@ -133,7 +133,7 @@ y_prob_lr = best_lr_model.predict_proba(X_test)[:, 1]
 print("\nLogistic Regression predictions completed!")
 
 
-# 10. EVALUATE LOGISTIC REGRESSION
+# 11. EVALUATE LOGISTIC REGRESSION
 
 print("\n===== LOGISTIC REGRESSION EVALUATION =====")
 
@@ -157,7 +157,7 @@ print(classification_report(y_test, y_pred_lr))
 print("\nConfusion Matrix:")
 print(confusion_matrix(y_test, y_pred_lr))
 
-# 11. GRID SEARCH FOR RANDOM FOREST
+# 12. GRID SEARCH FOR RANDOM FOREST
 
 start_time = time.time()
 
@@ -171,7 +171,7 @@ grid_rf = GridSearchCV(
 )
 
 
-# 12. TRAIN RANDOM FOREST MODEL
+# 13. TRAIN RANDOM FOREST MODEL
 
 grid_rf.fit(X_train, y_train)
 
@@ -186,7 +186,7 @@ print(grid_rf.best_score_)
 print(f"\nTraining Time: {rf_time:.2f} seconds")
 
 
-# 13. RANDOM FOREST PREDICTIONS
+# 14. RANDOM FOREST PREDICTIONS
 
 best_rf_model = grid_rf.best_estimator_
 
@@ -196,7 +196,7 @@ y_prob_rf = best_rf_model.predict_proba(X_test)[:, 1]
 
 print("\nRandom Forest predictions completed!")
 
-# 14. EVALUATE RANDOM FOREST
+# 15. EVALUATE RANDOM FOREST
 
 rf_precision = precision_score(y_test, y_pred_rf)
 rf_recall = recall_score(y_test, y_pred_rf)
@@ -217,7 +217,7 @@ print("\nConfusion Matrix:")
 print(confusion_matrix(y_test, y_pred_rf))
 
 
-# 15. MODEL PERFORMANCE COMPARISON
+# 16. MODEL PERFORMANCE COMPARISON
 
 comparison = pd.DataFrame({
     "Model": ["Logistic Regression", "Random Forest"],
@@ -232,7 +232,7 @@ print(comparison.round(4))
 
 
 
-# 16. VISUALIZE MODEL PERFORMANCE
+# 17. VISUALIZE MODEL PERFORMANCE
 
 metrics = ["Precision", "Recall", "F1-Score", "ROC-AUC"]
 
@@ -272,7 +272,7 @@ plt.show()
 
 
 
-# 17. ROC CURVE COMPARISON
+# 18. ROC CURVE COMPARISON
 
 plt.figure(figsize=(8, 6))
 
@@ -303,7 +303,7 @@ plt.show()
 
 
 
-# 20. CONFUSION MATRIX VISUALIZATION
+# 19. CONFUSION MATRIX VISUALIZATION
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
@@ -337,7 +337,7 @@ plt.show()
 
 
 
-# 19. FINAL MODEL PERFORMANCE SUMMARY
+# 20. FINAL MODEL PERFORMANCE SUMMARY
 
 final_results = pd.DataFrame({
     "Model": ["Logistic Regression", "Random Forest"],
@@ -355,7 +355,7 @@ print(final_results.round(4).to_string(index=False))
 final_results.to_csv("final_model_comparison.csv", index=False)
 
 
-# 20. SELECT BEST MODEL
+# 21. SELECT BEST MODEL
 
 if rf_roc_auc > lr_roc_auc:
     print("\nRandom Forest achieved the higher test ROC-AUC.")
