@@ -132,3 +132,5 @@ This project provided practical experience in handling imbalanced datasets, buil
 - Experiment with different approaches to class imbalance.
 - Further optimise model performance and computational efficiency.
 - Investigate ways to reduce false positive fraud alerts.
+
+This project was developed as part of my data science learning journey.
