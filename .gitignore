@@ -1,0 +1,10 @@
+
+# Exclude the large dataset
+creditcard.csv
+
+# Exclude Python cache files
+__pycache__/
+*.pyc
+
+# Exclude Jupyter checkpoints
+.ipynb_checkpoints/
